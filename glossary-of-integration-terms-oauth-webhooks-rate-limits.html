@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A glossary of integration terms (OAuth, webhooks, rate limits, unified API) | Interfacer API</title>
+<meta name="description" content="Plain definitions of OAuth, token refresh, webhooks, retries, backoff and jitter, dead-letter queues, rate limits, idempotency, unified APIs, data normalization, pagination and API observability.">
+<link rel="canonical" href="https://interfacerapi.com/glossary-of-integration-terms-oauth-webhooks-rate-limits.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A glossary of integration terms (OAuth, webhooks, rate limits, unified API)">
+<meta property="og:description" content="Plain definitions of OAuth, token refresh, webhooks, retries, backoff and jitter, dead-letter queues, rate limits, idempotency, unified APIs, data normalization, pagination and API observability.">
+<meta property="og:url" content="https://interfacerapi.com/glossary-of-integration-terms-oauth-webhooks-rate-limits.html">
+<meta property="og:site_name" content="Interfacer API">
+<link rel="stylesheet" href="style.css">
+  <script>(function(w,d){var h=null;try{var l=w.localStorage,p=JSON.parse(l.getItem("lv:vp:"+"lv_pub_dtso7jmkkuzqu9k14yezvp4y")||"[]"),q=(location.pathname||"/").replace(/\/{2,}/g,"/").replace(/(.)\/+$/,"$1");if(p.indexOf(q)>=0){w.__lvHeld=1;h=d.createElement("style");h.textContent="html{opacity:0!important}";d.head.appendChild(h)}}catch(e){}w.__lvReveal=function(){if(h&&h.parentNode)h.parentNode.removeChild(h);h=null};setTimeout(function(){if(h)w.__lvLate=1;w.__lvReveal()},300);var s=d.createElement("script");s.src="https://lettervisit.com/v.js?k=lv_pub_dtso7jmkkuzqu9k14yezvp4y";s.async=true;s.setAttribute("data-key","lv_pub_dtso7jmkkuzqu9k14yezvp4y");s.onerror=w.__lvReveal;d.head.appendChild(s)})(window,document)</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html">Interfacer API</a><nav><a href="product.html">Product</a><a href="pricing.html">Pricing</a><a href="customers.html">Customers</a><a href="about.html">About</a><a href="blog/index.html">Blog</a><a href="contact.html">Contact</a></nav></div></header>
+<main><div class="wrap">
+<h1>A glossary of integration terms (OAuth, webhooks, rate limits, unified API)</h1>
+<p class="lede">OAuth, webhooks, rate limits, unified API: the vocabulary of third-party integrations, defined plainly. Each entry says what the term means and what we think it takes to get right in production, from the team that maintains more than 300 connectors.</p>
+<p class="meta">Jump to: <a href="#oauth">OAuth</a> · <a href="#token-refresh-and-expiry">Token refresh and expiry</a> · <a href="#webhooks">Webhooks</a> · <a href="#retries">Retries</a> · <a href="#backoff-and-jitter">Backoff and jitter</a> · <a href="#dead-letter-queue">Dead-letter queue</a> · <a href="#rate-limits">Rate limits</a> · <a href="#idempotency">Idempotency</a> · <a href="#unified-api">Unified API</a> · <a href="#data-normalization">Data normalization</a> · <a href="#pagination">Pagination</a> · <a href="#api-observability">API observability</a></p>
+
+<h2 id="authentication">Authentication</h2>
+<h3 id="oauth">OAuth</h3><p>An authorization standard that lets your customer grant your product access to their account in another tool without handing over a password. The user approves access on the vendor's screen, and your product receives an access token, usually with a refresh token, scoped to what was approved. OAuth 2.0 is the common version, but every vendor implements it a little differently: scopes, token lifetimes and error responses all vary.</p>
+<h3 id="token-refresh-and-expiry">Token refresh and expiry</h3><p>Access tokens expire, and a refresh token is used to get a new one. Refresh tokens can expire or be revoked too, when a user changes a password, an admin removes an app, or a vendor rotates policy. When we analyzed support tickets across our first hundred customers, expired or revoked credentials, not vendor API changes, were the top cause of failures. Treat credential health as a first-class signal: refresh ahead of expiry, log auth failures separately from other errors, and tell the user to reconnect before their data goes stale. More in <a href="blog/why-token-refresh-is-the-silent-killer-of-integrat.html">Why token refresh is the silent killer of integrations</a>.</p>
+
+<h2 id="delivery-and-failure-handling">Delivery and failure handling</h2>
+<h3 id="webhooks">Webhooks</h3><p>HTTP callbacks a service sends when something happens, such as a new invoice or an updated ticket, so you don't have to keep asking. Webhooks are only as reliable as their delivery: endpoints go down, payloads arrive out of order, and some vendors offer no webhooks at all. Signed payloads let you verify the sender, and a replayable event log means a bad afternoon doesn't become lost records.</p>
+<h3 id="retries">Retries</h3><p>Sending a failed request again. Retries are essential and easy to get wrong. Timeouts, 429s and 503s usually deserve another attempt; a 400 or 404 almost never does, and retrying it just burns quota. Good retries follow per-vendor rules, respect Retry-After headers, and have a defined point where you stop.</p>
+<h3 id="backoff-and-jitter">Backoff and jitter</h3><p>Backoff spaces retry attempts further apart each time, for example one second, then two, then four. Jitter adds randomness to each delay so thousands of clients don't retry in lockstep and knock a recovering vendor over again. Retrying without both is how a small upstream hiccup becomes an outage. See <a href="blog/retries-done-right-backoff-jitter-and-knowing-when.html">Retries done right</a>.</p>
+<h3 id="dead-letter-queue">Dead-letter queue</h3><p>Where an event goes once retries are exhausted, instead of being silently dropped. A dead-letter queue keeps the failed event and its error so someone can inspect it, fix the cause, and redeliver it. Giving up is part of a retry strategy; losing the event is not.</p>
+<h3 id="rate-limits">Rate limits</h3><p>The cap a vendor puts on how many requests you can make in a period of time, often per account, per app, or both. Exceed it and you get 429 responses or, with some vendors, quieter throttling. Limits differ by vendor and sometimes by endpoint, so rate-limit handling belongs in per-connector rules, not one global setting.</p>
+<h3 id="idempotency">Idempotency</h3><p>An operation is idempotent when doing it twice has the same effect as doing it once. It matters because retries and webhook redeliveries mean the same request or event can arrive more than once. Idempotency keys on writes, and deduplicating events by ID on receipt, stop a retry from creating a duplicate invoice or contact.</p>
+
+<h2 id="data-and-design">Data and API design</h2>
+<h3 id="unified-api">Unified API</h3><p>One consistent API that sits in front of many third-party APIs in the same category, so your team writes one integration instead of one per vendor. It isn't a no-code automation tool or an API gateway: it's an API your product calls directly. A unified API pays off most for the long tail of integrations; if an integration is your core differentiator, building it in-house can be the right call. Our <a href="blog/build-vs-buy-a-checklist-for-your-next-integration.html">build vs. buy checklist</a> walks through the decision.</p>
+<h3 id="data-normalization">Data normalization</h3><p>Mapping each vendor's version of an object, such as a contact, invoice, ticket or employee, onto one shared model with consistent field names and types. Normalization is what makes a unified API useful, but no common model covers every field, so you still need a way to reach vendor-specific data when you need it.</p>
+<h3 id="pagination">Pagination</h3><p>How an API splits large result sets into pages. Vendors use page numbers, offsets, cursors or links in headers, and change between them more often than you'd hope. Pagination bugs tend to fail quietly: a sync that stops at page one looks like it worked.</p>
+<h3 id="api-observability">API observability</h3><p>Being able to see what your integrations are actually doing: every request, retry, error and connection status, searchable by customer. Without it, debugging a broken sync starts with a support ticket and ends with guesswork. Observability and replayable events should be built into an integration from the start, not bolted on after the first incident.</p>
+
+<h2>How Interfacer API handles this</h2>
+<p>Interfacer API connects your product to over 300 third-party APIs through one REST interface. Auth Vault refreshes tokens automatically and alerts on expiry. Relay Webhooks retries with exponential backoff for up to 72 hours, signs payloads, keeps replayable event logs and sends exhausted events to a dead-letter queue with one-click redelivery. Trace Console shows every request, retry and error, with per-connection health scores. Details are on the <a href="product.html">product page</a> and plans on <a href="pricing.html">pricing</a>.</p>
+<a class="btn" href="contact.html">Talk to us</a>
+</div></main>
+<footer><div class="wrap">© Interfacer API. One API for every API your product needs to talk to. <a href="glossary-of-integration-terms-oauth-webhooks-rate-limits.html">Glossary of integration terms</a></div></footer>
+</body>
+</html>
