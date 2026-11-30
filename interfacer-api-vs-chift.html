@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interfacer API vs Chift</title>
+<meta name="description" content="How Interfacer API and Chift compare on connector coverage, authentication, webhooks, observability, the API itself and connector maintenance.">
+<link rel="canonical" href="https://interfacerapi.com/interfacer-api-vs-chift">
+<link rel="stylesheet" href="style.css">
+  <script>(function(w,d){var h=null;try{var l=w.localStorage,p=JSON.parse(l.getItem("lv:vp:"+"lv_pub_dtso7jmkkuzqu9k14yezvp4y")||"[]"),q=(location.pathname||"/").replace(/\/{2,}/g,"/").replace(/(.)\/+$/,"$1");if(p.indexOf(q)>=0){w.__lvHeld=1;h=d.createElement("style");h.textContent="html{opacity:0!important}";d.head.appendChild(h)}}catch(e){}w.__lvReveal=function(){if(h&&h.parentNode)h.parentNode.removeChild(h);h=null};setTimeout(function(){if(h)w.__lvLate=1;w.__lvReveal()},300);var s=d.createElement("script");s.src="https://lettervisit.com/v.js?k=lv_pub_dtso7jmkkuzqu9k14yezvp4y";s.async=true;s.setAttribute("data-key","lv_pub_dtso7jmkkuzqu9k14yezvp4y");s.onerror=w.__lvReveal;d.head.appendChild(s)})(window,document)</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html">Interfacer API</a><nav><a href="product.html">Product</a><a href="pricing.html">Pricing</a><a href="customers.html">Customers</a><a href="about.html">About</a><a href="blog/index.html">Blog</a><a href="contact.html">Contact</a></nav></div></header>
+<main><div class="wrap">
+<h1>Interfacer API vs Chift</h1>
+<p class="lede">Both are unified APIs: you build one integration and reach many third-party tools through it. Chift goes deep on European financial software. Interfacer API covers 300+ connectors across CRMs, accounting tools, ticketing systems and HR platforms. Here is how they compare, using what each company publishes about its own product.</p>
+<a class="btn" href="contact.html">Talk to us</a>
+
+<h2>At a glance</h2>
+<div class="compare-scroll"><table class="compare">
+<thead><tr><th scope="col"></th><th scope="col">Interfacer API</th><th scope="col">Chift</th></tr></thead>
+<tbody>
+<tr><th scope="row">Coverage</th><td>300+ connectors across CRMs, accounting tools, ticketing systems, HR platforms and more.</td><td>150+ connectors across accounting, invoicing, e-commerce, POS, payment and PMS, with a focus on the financial software used in Europe.</td></tr>
+<tr><th scope="row">Auth and credential health</th><td>Auth Vault: OAuth 2.0, API key and basic auth in one embeddable connect widget, automatic token refresh, expiry alerts, and Slack and email notifications for broken credentials.</td><td>Supports OAuth, API keys, credentials and on-premise agents, and refreshes credentials before they expire. Sends automatic email reminders to end users whose connection needs reconnecting.</td></tr>
+<tr><th scope="row">Webhook reliability and replay</th><td>Relay Webhooks: exponential backoff retries for up to 72 hours, signed payloads, replayable event logs, and a dead-letter queue with one-click redelivery. Polling turns changes into webhook events for APIs that have none.</td><td>Signed webhooks for connection, flow and data layer events, with recent webhook requests and their status shown in the dashboard. Its public docs do not describe a retry or replay policy for webhook delivery.</td></tr>
+<tr><th scope="row">Observability</th><td>Trace Console: searchable logs of every request, retry and error, with 30 days of history on the Team plan, plus per-connection health scores and failure alerts.</td><td>A monitoring dashboard with activation, per-customer health and an issues panel that gives a plain-language reason for each failure, plus Chifty, an AI assistant that diagnoses why a connection stopped working.</td></tr>
+<tr><th scope="row">The API itself</th><td>One REST interface with normalized data models, pass-through endpoints for vendor-specific fields, typed SDKs for TypeScript, Python, Go and Ruby, and a sandbox with fixture data for every connector.</td><td>Unified APIs for Accounting, Point of Sale, eCommerce, Invoicing, Banking, Payment and PMS, with an API Explorer, a CLI, a sandbox and an MCP server for AI agents.</td></tr>
+<tr><th scope="row">Time to ship</th><td>Built so integrations ship in days rather than quarters.</td><td>Ready-made Agentic Syncs that Chift describes as live in minutes, alongside the unified APIs you build against.</td></tr>
+<tr><th scope="row">Maintenance</th><td>A team of 23 maintains the connectors, and reads every integration bug report.</td><td>Chift builds, versions and repairs every connector, and returns standardized errors across all of them.</td></tr>
+</tbody>
+</table></div>
+
+<h2>Where Chift is a strong fit</h2>
+<p>If your product is a fintech, a bank or an accounting tool and your customers run European financial software, Chift's coverage is built for exactly that: accounting, POS, e-commerce, payment and PMS systems, plus on-premise agents for software that does not live in the cloud. Its ready-made syncs, data layer and MCP server are useful if you want flows switched on rather than built, or if AI agents are a big part of your product.</p>
+
+<h2>Where Interfacer API is a strong fit</h2>
+<p>If your customers each use a different CRM, ticketing system or HR platform as well as their accounting tool, Interfacer API reaches all of those through the same REST interface. And if you care about what happens when an upstream API is flaky, the details are on the page: retries for up to 72 hours, replayable event logs, a dead-letter queue, and request-level logs you can search when a customer asks why their sync broke.</p>
+<div class="grid"><div class="card"><h3>Unified API</h3><p>A single, consistent REST interface across CRMs, accounting tools, ticketing systems, HR platforms, and more.</p></div><div class="card"><h3>Auth Vault</h3><p>Managed authentication for every connected account, so your team never has to touch a refresh token again.</p></div><div class="card"><h3>Relay Webhooks</h3><p>Reliable inbound and outbound event delivery, even when the upstream API is flaky or has no webhooks at all.</p></div><div class="card"><h3>Trace Console</h3><p>A dashboard that shows every request, retry, and error across all of your customers' connections.</p></div></div>
+
+<h2>Ship integrations this week, not next quarter</h2>
+<p>Tell us which tools your customers use and we will show you what our connectors can and cannot do for them. See the <a href="product.html">product</a> and <a href="pricing.html">pricing</a> pages for the details.</p>
+<a class="btn" href="contact.html">Talk to us</a>
+<p class="meta">Chift details are taken from chift.eu and docs.chift.eu as of November 2026.</p>
+</div></main>
+<footer><div class="wrap">© Interfacer API. One API for every API your product needs to talk to. <a href="interfacer-api-vs-chift.html">Interfacer API vs Chift</a></div></footer>
+</body>
+</html>
