@@ -1,0 +1,4 @@
+#!/bin/sh
+# Rebuild llms.txt from sitemap.xml and the pages, and include it in the commit.
+node scripts/generate-llms-txt.mjs >/dev/null || exit 1
+git add llms.txt
