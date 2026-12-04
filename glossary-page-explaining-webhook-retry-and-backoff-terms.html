@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webhook retry and backoff glossary | Interfacer API</title>
+<meta name="description" content="Plain definitions of the terms behind reliable webhook delivery: exponential backoff, jitter, retry budgets, idempotency keys, dead-letter queues, replay, 429 handling and more.">
+<link rel="canonical" href="https://interfacerapi.com/glossary-page-explaining-webhook-retry-and-backoff-terms.html">
+<link rel="stylesheet" href="style.css">
+  <script>(function(w,d){var h=null;try{var l=w.localStorage,p=JSON.parse(l.getItem("lv:vp:"+"lv_pub_dtso7jmkkuzqu9k14yezvp4y")||"[]"),q=(location.pathname||"/").replace(/\/{2,}/g,"/").replace(/(.)\/+$/,"$1");if(p.indexOf(q)>=0){w.__lvHeld=1;h=d.createElement("style");h.textContent="html{opacity:0!important}";d.head.appendChild(h)}}catch(e){}w.__lvReveal=function(){if(h&&h.parentNode)h.parentNode.removeChild(h);h=null};setTimeout(function(){if(h)w.__lvLate=1;w.__lvReveal()},300);var s=d.createElement("script");s.src="https://lettervisit.com/v.js?k=lv_pub_dtso7jmkkuzqu9k14yezvp4y";s.async=true;s.setAttribute("data-key","lv_pub_dtso7jmkkuzqu9k14yezvp4y");s.onerror=w.__lvReveal;d.head.appendChild(s)})(window,document)</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "DefinedTermSet",
+  "@id": "https://interfacerapi.com/glossary-page-explaining-webhook-retry-and-backoff-terms.html",
+  "name": "Webhook retry and backoff glossary",
+  "description": "Plain definitions of the terms behind reliable webhook delivery with retries, backoff, and dead-letter queues.",
+  "url": "https://interfacerapi.com/glossary-page-explaining-webhook-retry-and-backoff-terms.html",
+  "publisher": {"@type": "Organization", "name": "Interfacer API", "url": "https://interfacerapi.com/"},
+  "hasDefinedTerm": [
+    {"@type": "DefinedTerm", "name": "Delivery attempt", "url": "https://interfacerapi.com/glossary-page-explaining-webhook-retry-and-backoff-terms.html#delivery-attempt", "description": "One try at sending an event to its destination and getting a successful response back."},
+    {"@type": "DefinedTerm", "name": "At-least-once delivery", "url": "https://interfacerapi.com/glossary-page-explaining-webhook-retry-and-backoff-terms.html#at-least-once-delivery", "description": "A delivery guarantee where every event arrives one or more times, so receivers must tolerate duplicates."},
+    {"@type": "DefinedTerm", "name": "Idempotency key", "url": "https://interfacerapi.com/glossary-page-explaining-webhook-retry-and-backoff-terms.html#idempotency-key", "description": "A unique identifier attached to an event or request so the receiver can process it once, however many times it arrives."},
+    {"@type": "DefinedTerm", "name": "Exponential backoff", "url": "https://interfacerapi.com/glossary-page-explaining-webhook-retry-and-backoff-terms.html#exponential-backoff", "description": "A retry schedule where the wait between attempts grows each time, typically doubling."},
+    {"@type": "DefinedTerm", "name": "Jitter", "url": "https://interfacerapi.com/glossary-page-explaining-webhook-retry-and-backoff-terms.html#jitter", "description": "Randomness added to retry delays so many clients do not retry in lockstep."},
+    {"@type": "DefinedTerm", "name": "Retry budget", "url": "https://interfacerapi.com/glossary-page-explaining-webhook-retry-and-backoff-terms.html#retry-budget", "description": "A cap on how much retry traffic a system may send, expressed as attempts, time, or a share of total requests."},
+    {"@type": "DefinedTerm", "name": "Rate limiting and 429 handling", "url": "https://interfacerapi.com/glossary-page-explaining-webhook-retry-and-backoff-terms.html#rate-limiting", "description": "How a client responds when a vendor caps request volume and returns HTTP 429 Too Many Requests."},
+    {"@type": "DefinedTerm", "name": "Circuit breaker", "url": "https://interfacerapi.com/glossary-page-explaining-webhook-retry-and-backoff-terms.html#circuit-breaker", "description": "A pattern that stops sending requests to a failing destination for a period, then tests it before resuming."},
+    {"@type": "DefinedTerm", "name": "Give-up threshold", "url": "https://interfacerapi.com/glossary-page-explaining-webhook-retry-and-backoff-terms.html#give-up-threshold", "description": "The point, in attempts or elapsed time, where a system stops retrying an event."},
+    {"@type": "DefinedTerm", "name": "Dead-letter queue", "url": "https://interfacerapi.com/glossary-page-explaining-webhook-retry-and-backoff-terms.html#dead-letter-queue", "description": "A holding area for events that could not be delivered, kept for inspection and redelivery."},
+    {"@type": "DefinedTerm", "name": "Replay", "url": "https://interfacerapi.com/glossary-page-explaining-webhook-retry-and-backoff-terms.html#replay", "description": "Sending a previously recorded event again, on purpose, after the cause of a failure is fixed."}
+  ]
+}
+</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html">Interfacer API</a><nav><a href="product.html">Product</a><a href="pricing.html">Pricing</a><a href="customers.html">Customers</a><a href="about.html">About</a><a href="blog/index.html">Blog</a><a href="contact.html">Contact</a></nav></div></header>
+<main><div class="wrap">
+<h1>Webhook retry and backoff glossary</h1>
+<p class="lede">Reliable webhook delivery comes down to a handful of ideas: retry with backoff and jitter, follow each vendor's rules, decide when to stop, and keep every failed event somewhere you can replay it. Here is what each term means and why it matters.</p>
+<p class="meta">Terms: <a href="#delivery-attempt">Delivery attempt</a> · <a href="#at-least-once-delivery">At-least-once delivery</a> · <a href="#idempotency-key">Idempotency key</a> · <a href="#exponential-backoff">Exponential backoff</a> · <a href="#jitter">Jitter</a> · <a href="#retry-budget">Retry budget</a> · <a href="#rate-limiting">Rate limiting and 429 handling</a> · <a href="#circuit-breaker">Circuit breaker</a> · <a href="#give-up-threshold">Give-up threshold</a> · <a href="#dead-letter-queue">Dead-letter queue</a> · <a href="#replay">Replay</a></p>
+
+<h2>Delivery basics</h2>
+<div class="grid">
+<div class="card" id="delivery-attempt"><h3>Delivery attempt</h3><p>One try at sending an event to its destination and getting a successful response back. A single event can take several attempts. Log each one separately, with its status code, latency and error, so you can tell a slow vendor from a broken one.</p></div>
+<div class="card" id="at-least-once-delivery"><h3>At-least-once delivery</h3><p>A guarantee that every event arrives one or more times. It is the practical choice for webhooks: if a response is lost after the receiver processed the event, the sender cannot know and will retry. The cost is duplicates, which the receiver has to handle.</p></div>
+<div class="card" id="idempotency-key"><h3>Idempotency key</h3><p>A unique ID attached to an event or request so the receiver can process it exactly once, however many times it arrives. Store the keys you have seen and skip repeats. Without one, at-least-once delivery means double-counted invoices and duplicate tickets.</p></div>
+</div>
+
+<h2>Backoff and pacing</h2>
+<div class="grid">
+<div class="card" id="exponential-backoff"><h3>Exponential backoff</h3><p>A retry schedule where the wait between attempts grows each time, often doubling: roughly one second, then two, then four. It gives a struggling vendor room to recover instead of hammering it the moment it comes back.</p></div>
+<div class="card" id="jitter"><h3>Jitter</h3><p>Randomness added to each retry delay. If a thousand clients fail at the same moment and back off on the same schedule, they all retry together. Randomizing part of each delay spreads them out. Backoff without jitter only moves the spike.</p></div>
+<div class="card" id="retry-budget"><h3>Retry budget</h3><p>A cap on how much retry traffic you are willing to send, measured in attempts, elapsed time, or a share of total requests. It stops retries from becoming most of your traffic during an outage and making the outage worse.</p></div>
+<div class="card" id="rate-limiting"><h3>Rate limiting and 429 handling</h3><p>Vendors cap request volume and answer with HTTP 429 Too Many Requests when you exceed it. Treat a 429 as a signal to slow down, not a failure: wait, and honor the Retry-After header when the vendor sends one. Limits and quirks differ by vendor, which is why retry rules belong per connector, not in one global setting.</p></div>
+<div class="card" id="circuit-breaker"><h3>Circuit breaker</h3><p>A pattern that stops sending requests to a destination that keeps failing, waits, then lets a test request through before resuming. It keeps a dead endpoint from eating your retry budget and lets queued events wait instead of failing one by one.</p></div>
+</div>
+
+<h2>Giving up and recovering</h2>
+<div class="grid">
+<div class="card" id="give-up-threshold"><h3>Give-up threshold</h3><p>The point, in attempts or elapsed time, where you stop retrying an event. Every retry policy needs one. Some errors should hit it straight away: a 400 or 404 will not succeed on the tenth try, while timeouts, 429s and 503s usually deserve another attempt.</p></div>
+<div class="card" id="dead-letter-queue"><h3>Dead-letter queue</h3><p>Where events go once they pass the give-up threshold. Rather than dropping them silently, a dead-letter queue keeps the payload and its failure history so someone can see what went wrong and send it again once the problem is fixed.</p></div>
+<div class="card" id="replay"><h3>Replay</h3><p>Sending a previously recorded event again, on purpose, after the cause of a failure is resolved. Replay only works if events were logged in full when they happened, which is why replayable event logs should be built in from the start, not bolted on after the first lost webhook.</p></div>
+</div>
+
+<h2>How Interfacer handles this</h2>
+<p>Relay Webhooks retries with exponential backoff for up to 72 hours, applies retry rules per connector, signs payloads and keeps replayable event logs. Events that exhaust their retries land in a dead-letter queue with one-click redelivery, and Trace Console shows every request, retry and error across your customers' connections. See the <a href="product.html">product overview</a>, or read <a href="blog/retries-done-right-backoff-jitter-and-knowing-when.html">Retries done right: backoff, jitter, and knowing when to give up</a>.</p>
+<a class="btn" href="contact.html">Talk to us</a>
+</div></main>
+<footer><div class="wrap">© Interfacer API. One API for every API your product needs to talk to. <a href="glossary-page-explaining-webhook-retry-and-backoff-terms.html">Webhook retry glossary</a> · <a href="https://agents.interfacerapi.com">For AI agents</a></div></footer>
+</body>
+</html>
