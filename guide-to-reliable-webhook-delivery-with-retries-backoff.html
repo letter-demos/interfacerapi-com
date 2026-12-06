@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A guide to reliable webhook delivery with retries, backoff, and dead-letter queues</title>
+<meta name="description" content="A practical guide for developers to reliable webhook delivery: retries with exponential backoff and jitter, per-vendor rules, dead-letter queues, replayable events, and credential health.">
+<link rel="canonical" href="https://interfacerapi.com/guide-to-reliable-webhook-delivery-with-retries-backoff.html">
+<link rel="stylesheet" href="style.css">
+  <script>(function(w,d){var h=null;try{var l=w.localStorage,p=JSON.parse(l.getItem("lv:vp:"+"lv_pub_dtso7jmkkuzqu9k14yezvp4y")||"[]"),q=(location.pathname||"/").replace(/\/{2,}/g,"/").replace(/(.)\/+$/,"$1");if(p.indexOf(q)>=0){w.__lvHeld=1;h=d.createElement("style");h.textContent="html{opacity:0!important}";d.head.appendChild(h)}}catch(e){}w.__lvReveal=function(){if(h&&h.parentNode)h.parentNode.removeChild(h);h=null};setTimeout(function(){if(h)w.__lvLate=1;w.__lvReveal()},300);var s=d.createElement("script");s.src="https://lettervisit.com/v.js?k=lv_pub_dtso7jmkkuzqu9k14yezvp4y";s.async=true;s.setAttribute("data-key","lv_pub_dtso7jmkkuzqu9k14yezvp4y");s.onerror=w.__lvReveal;d.head.appendChild(s)})(window,document)</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html">Interfacer API</a><nav><a href="product.html">Product</a><a href="pricing.html">Pricing</a><a href="customers.html">Customers</a><a href="about.html">About</a><a href="blog/index.html">Blog</a><a href="contact.html">Contact</a></nav></div></header>
+<main><div class="wrap">
+<h1>A guide to reliable webhook delivery with retries, backoff, and dead-letter queues</h1>
+<p class="lede">Webhooks fail. Endpoints time out, vendors rate-limit, deploys restart receivers at the worst moment. Reliable delivery is not about preventing failure; it is about retrying sensibly, knowing when to stop, and keeping every event so you can send it again.</p>
+<p>This guide is for developers building or maintaining event delivery between their product and third-party APIs. It covers what a dependable pipeline needs, in the order you usually discover you need it.</p>
+
+<h2>1. Accept fast, process later</h2>
+<p>The first step toward reliable webhook delivery happens before any retry logic. When an event arrives, verify it, persist it, acknowledge it, and do the real work afterwards. A receiver that calls three other services before returning a response will time out under load, and the sender will retry an event you were already halfway through handling.</p>
+<ul><li>Verify the signature before trusting the payload</li><li>Write the raw event to durable storage with a unique ID</li><li>Return a 2xx quickly, then process from a queue</li></ul>
+
+<h2>2. Make every handler idempotent</h2>
+<p>Any delivery system that retries will sometimes deliver the same event twice. That is the price of not losing events. Design for it: key each event by a stable ID, record which IDs you have processed, and make a second delivery a no-op. Once handlers are idempotent, retries stop being risky and start being routine.</p>
+
+<h2>3. Retry with exponential backoff</h2>
+<p>Retrying immediately and repeatedly is how a small upstream hiccup becomes an outage. If a receiver is struggling, a wall of instant retries keeps it down. Exponential backoff spaces attempts further apart each time, for example one second, then two, then four, so a recovering service gets room to breathe.</p>
+<p>Not every failure deserves a retry. Timeouts, 429s, and 5xx responses usually do. A 400 or 404 almost never will, and retrying it only burns quota and delays the events behind it. When a vendor sends a Retry-After header, respect it over your own schedule.</p>
+
+<h2>4. Add jitter</h2>
+<p>Backoff alone still has a failure mode: if many deliveries fail at the same moment, they all retry at the same moment too. Jitter adds randomness to each delay, for instance randomizing up to half of it, so retries spread out instead of arriving in synchronized waves. It is a one-line change that prevents a surprising amount of pain.</p>
+
+<h2>5. Write retry rules per vendor</h2>
+<p>A single global retry policy is a reasonable starting point and a poor end state. Vendors differ in rate limits, in how they signal throttling, in which status codes are safe to retry, and in how long their incidents tend to last. Treat retry behavior as part of each connector's configuration, not a constant buried in a shared helper.</p>
+<ul><li>Which status codes and error bodies count as retryable</li><li>How the vendor communicates rate limits</li><li>Maximum attempts and the total time window before giving up</li></ul>
+<p>We wrote more about this in <a href="blog/retries-done-right-backoff-jitter-and-knowing-when.html">Retries done right: backoff, jitter, and knowing when to give up</a>.</p>
+
+<h2>6. Decide when to give up, then dead-letter the event</h2>
+<p>Retrying forever is not reliability; it is a queue that never drains. Every pipeline needs a defined point where it stops trying. When that point is reached, the event should not disappear. It should move to a dead-letter queue, with its payload, its attempt history, and the last error it saw.</p>
+<p>A dead-letter queue turns a silent loss into a visible, fixable item. Someone can inspect what failed and why, fix the cause, and redeliver. Without one, the first sign of trouble is usually a customer asking where their data went.</p>
+
+<h2>7. Build observability and replay in from day one</h2>
+<p>Logging, metrics, and replay are often added after the first painful incident. By then, the events you needed to investigate are already gone. Treat them as part of the integration itself, not something bolted on later.</p>
+<ul><li>Log every delivery attempt with its status, latency, and response</li><li>Track health per connection, not just per vendor, so one customer's broken setup is visible</li><li>Alert on failure patterns rather than single errors</li><li>Keep a replayable event log so you can redeliver a single event or a range after a fix</li></ul>
+<p>Replay is what makes a bug fix complete. Correcting the handler stops new failures; replaying the affected events repairs the ones that already happened.</p>
+
+<h2>8. Watch credentials, not just endpoints</h2>
+<p>When we analyzed support tickets across our first hundred customers, the top cause of failure was not vendors changing their APIs. It was expired or revoked credentials. A refresh token that quietly stopped working looks like a run of ordinary 401s, and no amount of backoff will fix it.</p>
+<p>Authentication failures need their own handling. Classify them separately from other errors, do not retry them on the normal schedule, refresh tokens ahead of expiry, and tell the end user when they need to reconnect, before their data goes stale. There is more on this in <a href="blog/why-token-refresh-is-the-silent-killer-of-integrat.html">Why token refresh is the silent killer of integrations</a>.</p>
+
+<h2>A checklist for reliable webhook delivery</h2>
+<div class="grid"><div class="card"><h3>Receiving</h3><ul><li>Verify signatures</li><li>Persist before processing</li><li>Acknowledge quickly</li><li>Idempotent handlers</li></ul></div><div class="card"><h3>Retrying</h3><ul><li>Exponential backoff</li><li>Jitter on every delay</li><li>Per-vendor retry rules</li><li>Respect Retry-After</li></ul></div><div class="card"><h3>Recovering</h3><ul><li>A defined point to give up</li><li>Dead-letter queue with context</li><li>Replayable event log</li><li>Credential health alerts</li></ul></div></div>
+
+<h2>How Interfacer API handles this</h2>
+<p>If webhooks are core to what makes your product different, building this pipeline yourself can be the right call. For the long tail of third-party integrations, it is a lot of permanent plumbing. Interfacer API is a unified API that connects your product to over 300 third-party APIs through one REST interface, and the pieces above are part of it:</p>
+<ul><li><strong>Relay Webhooks</strong> delivers events with exponential backoff retries for up to 72 hours, signed payloads, replayable event logs, and a dead-letter queue with one-click redelivery. For APIs without native webhooks, polling-based change detection turns changes into webhook events.</li><li><strong>Retry rules per connector</strong>, since every vendor has its own rate-limit quirks.</li><li><strong>Auth Vault</strong> refreshes tokens automatically and alerts on expiry.</li><li><strong>Trace Console</strong> shows every request, retry, and error across your customers' connections, with per-connection health scores and alerts for broken credentials.</li></ul>
+<p>See the <a href="product.html">product overview</a> for details, or compare plans on the <a href="pricing.html">pricing page</a>.</p>
+<a class="btn" href="contact.html">Talk to us</a>
+</div></main>
+<footer><div class="wrap">© Interfacer API. One API for every API your product needs to talk to. <a href="guide-to-reliable-webhook-delivery-with-retries-backoff.html">Webhook delivery guide</a> · <a href="https://agents.interfacerapi.com">For AI agents</a></div></footer>
+</body>
+</html>
