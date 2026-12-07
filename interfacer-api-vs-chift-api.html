@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interfacer API vs Chift API</title>
+<meta name="description" content="How Interfacer API and Chift compare on integration coverage, authentication and credential health, retries and webhooks, observability, and build vs. buy.">
+<link rel="canonical" href="https://interfacerapi.com/interfacer-api-vs-chift-api.html">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Interfacer API vs Chift API",
+  "description": "How Interfacer API and Chift compare on integration coverage, authentication and credential health, retries and webhooks, observability, and build vs. buy.",
+  "url": "https://interfacerapi.com/interfacer-api-vs-chift-api.html",
+  "isPartOf": {"@type": "WebSite", "name": "Interfacer API", "url": "https://interfacerapi.com/"},
+  "publisher": {"@type": "Organization", "name": "Interfacer API", "url": "https://interfacerapi.com/"},
+  "about": [
+    {"@type": "SoftwareApplication", "name": "Interfacer API", "applicationCategory": "DeveloperApplication", "url": "https://interfacerapi.com/"},
+    {"@type": "SoftwareApplication", "name": "Chift", "applicationCategory": "DeveloperApplication", "url": "https://www.chift.eu/"}
+  ]
+}
+</script>
+  <script>(function(w,d){var h=null;try{var l=w.localStorage,p=JSON.parse(l.getItem("lv:vp:"+"lv_pub_dtso7jmkkuzqu9k14yezvp4y")||"[]"),q=(location.pathname||"/").replace(/\/{2,}/g,"/").replace(/(.)\/+$/,"$1");if(p.indexOf(q)>=0){w.__lvHeld=1;h=d.createElement("style");h.textContent="html{opacity:0!important}";d.head.appendChild(h)}}catch(e){}w.__lvReveal=function(){if(h&&h.parentNode)h.parentNode.removeChild(h);h=null};setTimeout(function(){if(h)w.__lvLate=1;w.__lvReveal()},300);var s=d.createElement("script");s.src="https://lettervisit.com/v.js?k=lv_pub_dtso7jmkkuzqu9k14yezvp4y";s.async=true;s.setAttribute("data-key","lv_pub_dtso7jmkkuzqu9k14yezvp4y");s.onerror=w.__lvReveal;d.head.appendChild(s)})(window,document)</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html">Interfacer API</a><nav><a href="product.html">Product</a><a href="pricing.html">Pricing</a><a href="customers.html">Customers</a><a href="about.html">About</a><a href="blog/index.html">Blog</a><a href="contact.html">Contact</a></nav></div></header>
+<main><div class="wrap">
+<h1>Interfacer API vs Chift API</h1>
+<p class="lede">Both give your product one API in front of many third-party tools. The difference is where they point: Chift focuses on European financial software, while Interfacer API spans 300+ APIs across CRMs, accounting, ticketing, HR, and more.</p>
+<a class="btn" href="contact.html">Talk to us</a>
+
+<h2>Who each is for</h2>
+<div class="grid"><div class="card"><h3>Interfacer API</h3><p>Engineering teams at software companies whose customers each use a different set of tools: bookkeeping apps, scheduling software, HR tech. You call one REST interface; we handle auth, retries, and webhooks so your engineers stay on the core product.</p></div><div class="card"><h3>Chift</h3><p>Chift describes itself as infrastructure for financial connectivity. Its site names accounting software vendors, fintechs and B2B SaaS, banks and neobanks, and accounting firms, with a stated focus on the financial software that runs Europe.</p></div></div>
+
+<h2>At a glance</h2>
+<div class="compare"><table>
+<thead><tr><th scope="col"></th><th scope="col">Interfacer API</th><th scope="col">Chift</th></tr></thead>
+<tbody>
+<tr><th scope="row">Coverage</th><td>300+ connectors across CRMs, accounting tools, ticketing systems, HR platforms, and more</td><td>150+ connectors across accounting, invoicing, payment, POS, e-commerce, and PMS</td></tr>
+<tr><th scope="row">Data model</th><td>Normalized models for contacts, invoices, tickets, employees, and other common objects, plus pass-through endpoints</td><td>Standardized data across every tool, with coverage tables per API</td></tr>
+<tr><th scope="row">Authentication</th><td>OAuth 2.0, API key, and basic auth in one embeddable, white-label connect widget</td><td>OAuth, API keys, credentials, and on-premise agents; embedded, hosted page, or direct link</td></tr>
+<tr><th scope="row">Credential health</th><td>Automatic token refresh, expiry alerts, and Slack and email notifications for broken credentials</td><td>Refreshes credentials before they expire; email reminders to end users who need to reconnect</td></tr>
+<tr><th scope="row">Retries</th><td>Exponential backoff retries for up to 72 hours, then a dead-letter queue</td><td>Not described on Chift's public site</td></tr>
+<tr><th scope="row">Webhooks and replay</th><td>Signed payloads, replayable event logs, one-click redelivery, and polling turned into webhooks for APIs without them</td><td>Webhooks when a connection's status changes</td></tr>
+<tr><th scope="row">Observability</th><td>Trace Console: searchable logs of every request, retry, and error, with per-connection health scores</td><td>Monitoring dashboard for activation, consumer health, and an issues panel; Chifty AI assistant for diagnosis</td></tr>
+<tr><th scope="row">SDKs and testing</th><td>Typed SDKs for TypeScript, Python, Go, and Ruby; sandbox mode with fixture data for every connector</td><td>API Explorer, CLI, sandbox, and an MCP server</td></tr>
+</tbody>
+</table></div>
+<p class="meta">Chift details are taken from chift.eu as of December 2026. Check their site for the latest.</p>
+
+<h2>Integration coverage</h2>
+<p>This is the biggest difference. Chift says it covers 150+ systems across six categories: accounting, invoicing, payment, POS, e-commerce, and PMS, with the deepest coverage of European financial software. If your product lives in that world, that focus is a real strength.</p>
+<p>Interfacer API maintains more than 300 connectors across CRMs, accounting tools, ticketing systems, HR platforms, and more. If your customers ask for their CRM one week and their HR system the next, one integration covers both. Connectors differ, and we document what each one can and cannot do.</p>
+
+<h2>Authentication and credential health</h2>
+<p>Expired or revoked credentials, not vendor API changes, are what quietly break most integrations. Auth Vault handles OAuth 2.0, API key, and basic auth flows, refreshes tokens automatically, isolates credentials per customer with encryption at rest, and alerts your team by Slack or email when a credential breaks, before data goes stale.</p>
+<p>Chift says it supports every auth method a source system offers, including on-premise agents, and refreshes credentials before they expire. It also sends automatic email reminders to end users whose connection needs reconnecting.</p>
+
+<h2>Retries, webhooks, and replay</h2>
+<p>Relay Webhooks retries with exponential backoff for up to 72 hours, then moves the event to a dead-letter queue you can redeliver in one click. Payloads are signed, event logs are replayable, and for APIs with no native webhooks we turn polling-based change detection into webhook events.</p>
+<p>Chift's site mentions webhooks when a connection's status changes. It does not describe its retry policy or event replay, so ask them directly if those matter to you.</p>
+
+<h2>Observability</h2>
+<p>Trace Console shows every request, retry, and error across all of your customers' connections, with searchable logs (30 days of history on the Team plan), per-connection health scores, and failure alerts.</p>
+<p>Chift's monitoring dashboard shows who has activated, each customer's connection health, and an issues panel with a plain-language reason next to each stuck customer. Its Chifty assistant answers questions about why a connection stopped working.</p>
+
+<h2>Build vs. buy</h2>
+<p>Both products exist for the same reason: building integrations in-house is a permanent tax of engineer-days every month. If an integration is your core differentiator, building it yourself can be the right call. For the long tail, a unified API is usually cheaper.</p>
+<p>Choose Chift if your roadmap is mostly European accounting, POS, payment, and PMS tools. Choose Interfacer API if your customers need a broad mix of CRMs, accounting, ticketing, and HR tools, and you want retries, replay, and credential alerts built in. Read our <a href="blog/build-vs-buy-a-checklist-for-your-next-integration.html">build vs. buy checklist</a> for the questions to ask first.</p>
+
+<h2>Ship integrations this week, not next quarter</h2>
+<p>See how Interfacer API fits the integrations on your roadmap.</p>
+<a class="btn" href="contact.html">Talk to us</a> <a class="btn btn-secondary" href="product.html">See the product</a>
+</div></main>
+<footer><div class="wrap">© Interfacer API. One API for every API your product needs to talk to. <a href="interfacer-api-vs-chift-api.html">Interfacer API vs Chift API</a> · <a href="https://agents.interfacerapi.com">For AI agents</a></div></footer>
+</body>
+</html>
