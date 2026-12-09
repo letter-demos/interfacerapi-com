@@ -19,3 +19,11 @@ h1{font-size:34px;line-height:1.2;margin:0 0 12px}h2{font-size:22px;margin:34px 
 blockquote{margin:0;color:var(--muted)}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:22px 0;background:#fff}
 .meta{color:var(--muted);font-size:14px}
+.compare-wrap{overflow-x:auto;margin-top:14px}
+.compare{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:15px}
+.compare th,.compare td{text-align:left;vertical-align:top;padding:14px;border-bottom:1px solid var(--line)}
+.compare thead th{font-size:16px}
+.compare tbody th{width:20%;font-weight:600}
+.compare td{color:var(--muted);width:40%}
+.compare tbody tr:last-child th,.compare tbody tr:last-child td{border-bottom:0}
+@media (max-width:640px){.compare thead{display:none}.compare,.compare tbody,.compare tr,.compare th,.compare td{display:block;width:auto}.compare tbody th{width:auto;border-bottom:0;padding-bottom:0;font-size:17px;font-weight:700}.compare td{border-bottom:0;padding-top:6px;padding-bottom:6px}.compare td::before{content:attr(data-label);display:block;font-weight:600;color:var(--ink)}.compare tr{border-bottom:1px solid var(--line);padding-bottom:8px}.compare tbody tr:last-child{border-bottom:0}}
