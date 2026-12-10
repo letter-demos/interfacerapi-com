@@ -1,0 +1,5 @@
+{
+  "redirects": [
+    { "source": "/pricing", "destination": "/pricing.html", "statusCode": 301 }
+  ]
+}
