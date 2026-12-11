@@ -19,3 +19,7 @@ h1{font-size:34px;line-height:1.2;margin:0 0 12px}h2{font-size:22px;margin:34px 
 blockquote{margin:0;color:var(--muted)}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:22px 0;background:#fff}
 .meta{color:var(--muted);font-size:14px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:22px 0 0}
+.toc a{margin-left:0;color:var(--accent)}.toc a:hover{color:var(--accent);text-decoration:underline}
+h3[id]{margin-top:22px;scroll-margin-top:14px}h3 a{color:inherit}
+footer a+a{margin-left:14px}

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webhook delivery glossary: retries, backoff and dead-letter queues | Interfacer API</title>
+<meta name="description" content="Plain definitions of the terms behind reliable webhook delivery: retries, exponential backoff, jitter, idempotency keys, dead-letter queues, replay, HMAC signatures and more.">
+<link rel="canonical" href="https://interfacerapi.com/glossary-page-of-webhook-delivery-terms.html">
+<link rel="stylesheet" href="style.css">
+  <script>(function(w,d){var h=null;try{var l=w.localStorage,p=JSON.parse(l.getItem("lv:vp:"+"lv_pub_dtso7jmkkuzqu9k14yezvp4y")||"[]"),q=(location.pathname||"/").replace(/\/{2,}/g,"/").replace(/(.)\/+$/,"$1");if(p.indexOf(q)>=0){w.__lvHeld=1;h=d.createElement("style");h.textContent="html{opacity:0!important}";d.head.appendChild(h)}}catch(e){}w.__lvReveal=function(){if(h&&h.parentNode)h.parentNode.removeChild(h);h=null};setTimeout(function(){if(h)w.__lvLate=1;w.__lvReveal()},300);var s=d.createElement("script");s.src="https://lettervisit.com/v.js?k=lv_pub_dtso7jmkkuzqu9k14yezvp4y";s.async=true;s.setAttribute("data-key","lv_pub_dtso7jmkkuzqu9k14yezvp4y");s.onerror=w.__lvReveal;d.head.appendChild(s)})(window,document)</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html">Interfacer API</a><nav><a href="product.html">Product</a><a href="pricing.html">Pricing</a><a href="customers.html">Customers</a><a href="about.html">About</a><a href="blog/index.html">Blog</a><a href="contact.html">Contact</a></nav></div></header>
+<main><div class="wrap">
+<h1>A glossary of webhook delivery terms</h1>
+<p class="lede">Reliable webhook delivery comes down to a handful of ideas: retry with backoff and jitter, follow each vendor's rules, know when to give up and dead-letter the event, and keep every event replayable. Here is what each term means and why it matters.</p>
+<nav class="toc" aria-label="Terms on this page"><a href="#webhook">Webhook</a><a href="#event">Event</a><a href="#payload">Payload</a><a href="#delivery-attempt">Delivery attempt</a><a href="#acknowledgement">Acknowledgement</a><a href="#timeout">Timeout</a><a href="#at-least-once-delivery">At-least-once delivery</a><a href="#ordering">Ordering</a><a href="#retry">Retry</a><a href="#exponential-backoff">Exponential backoff</a><a href="#jitter">Jitter</a><a href="#rate-limiting">Rate limiting</a><a href="#per-vendor-retry-rules">Per-vendor retry rules</a><a href="#dead-letter-queue">Dead-letter queue</a><a href="#replay">Replay</a><a href="#idempotency-key">Idempotency key</a><a href="#signature-verification">Signature verification</a><a href="#endpoint-health">Endpoint health and disabling</a></nav>
+
+<h2 id="events-and-delivery">Events and delivery</h2>
+
+<h3 id="webhook"><a href="#webhook">Webhook</a></h3>
+<p>An HTTP request one system sends to another when something happens, instead of making the receiver ask over and over. Many third-party APIs offer them; some do not. <a href="product.html#relay-webhooks">Relay Webhooks</a> handles inbound and outbound event delivery, and turns polling-based change detection into webhook events for APIs that lack native support.</p>
+
+<h3 id="event"><a href="#event">Event</a></h3>
+<p>A record that something changed: a contact was updated, an invoice was paid, a ticket was closed. The webhook is how the event travels; the event is what you actually care about, so it should have a stable ID you can look up, log and replay later.</p>
+
+<h3 id="payload"><a href="#payload">Payload</a></h3>
+<p>The body of the webhook request, usually JSON, describing the event. Keep handlers tolerant of fields they do not recognize, and read the event ID from the payload so you can spot duplicates.</p>
+
+<h3 id="delivery-attempt"><a href="#delivery-attempt">Delivery attempt</a></h3>
+<p>One try at sending an event to an endpoint. A single event can take several attempts, and each one should be logged with its status code, timing and error, so you can tell a slow receiver from a broken one.</p>
+
+<h3 id="acknowledgement"><a href="#acknowledgement">Acknowledgement (2xx response)</a></h3>
+<p>The receiver's way of saying "got it": any 2xx status code. Anything else, or no answer at all, counts as a failed attempt. Acknowledge quickly and do the heavy work afterwards, so slow processing does not look like a failed delivery.</p>
+
+<h3 id="timeout"><a href="#timeout">Timeout</a></h3>
+<p>How long the sender waits for an acknowledgement before giving up on that attempt. A timeout is a failure the sender cannot see inside: the receiver may have processed the event anyway, which is one reason duplicates happen.</p>
+
+<h3 id="at-least-once-delivery"><a href="#at-least-once-delivery">At-least-once delivery</a></h3>
+<p>A delivery guarantee where every event arrives, but some may arrive more than once. Retries make this the practical default for webhooks, so receivers should expect duplicates and handle them with an <a href="#idempotency-key">idempotency key</a>.</p>
+
+<h3 id="ordering"><a href="#ordering">Ordering</a></h3>
+<p>Whether events arrive in the order they happened. Once retries are involved, a later event can overtake an earlier one. Rather than relying on arrival order, compare timestamps or versions in the payload, or fetch the latest state of the record when an event arrives.</p>
+
+<h2 id="retries-and-giving-up">Retries and giving up</h2>
+
+<h3 id="retry"><a href="#retry">Retry</a></h3>
+<p>Sending a failed request or delivery again. Timeouts, 429s and 503s usually deserve a retry; a 400 or 404 almost never will, and retrying it just wastes quota. Naive retries can turn a small upstream hiccup into an outage, which is why the rest of this section exists. More in <a href="blog/retries-done-right-backoff-jitter-and-knowing-when.html">Retries done right: backoff, jitter, and knowing when to give up</a>.</p>
+
+<h3 id="exponential-backoff"><a href="#exponential-backoff">Exponential backoff</a></h3>
+<p>Waiting longer after each failed attempt, for example roughly one second, then two, then four. It gives a struggling server room to recover instead of hammering it again immediately. Relay Webhooks retries with exponential backoff for up to 72 hours.</p>
+
+<h3 id="jitter"><a href="#jitter">Jitter</a></h3>
+<p>Randomness added to each backoff delay, such as randomizing up to half of it, so a thousand clients that failed together do not all retry in lockstep.</p>
+
+<h3 id="rate-limiting"><a href="#rate-limiting">Rate limiting</a></h3>
+<p>A cap on how many requests a vendor accepts in a given window, usually signaled with a 429 response. Slow down when you hit it, and respect the Retry-After header whenever a vendor sends one.</p>
+
+<h3 id="per-vendor-retry-rules"><a href="#per-vendor-retry-rules">Per-vendor retry rules</a></h3>
+<p>Retry behaviour tuned to each third-party API, because every vendor has its own rate-limit quirks and error habits. One global policy is either too timid for some vendors or too aggressive for others. Interfacer applies retry rules per connector.</p>
+
+<h3 id="dead-letter-queue"><a href="#dead-letter-queue">Dead-letter queue</a></h3>
+<p>Where an event goes once retries are exhausted. Retrying forever hides the problem; dropping the event loses data. A dead-letter queue keeps the event so someone can inspect it, fix the cause and redeliver it. Relay Webhooks includes a dead-letter queue with one-click redelivery.</p>
+
+<h3 id="replay"><a href="#replay">Replay</a></h3>
+<p>Sending an event again on purpose, after a bug fix, an outage or a new endpoint going live. Replay only works if events are logged in full from the start, which is why it belongs in the integration from day one rather than bolted on later. Relay Webhooks keeps replayable event logs.</p>
+
+<h2 id="receiving-safely">Receiving safely</h2>
+
+<h3 id="idempotency-key"><a href="#idempotency-key">Idempotency key</a></h3>
+<p>A unique value, often the event ID, that lets a receiver recognize an event it has already processed. Store the keys you have handled and skip repeats, so a retried or replayed event does not create a second invoice or send a second email.</p>
+
+<h3 id="signature-verification"><a href="#signature-verification">Signature verification (HMAC)</a></h3>
+<p>Proof that a webhook came from who it claims and was not altered in transit. The sender computes an HMAC of the payload with a shared secret and sends it in a header; the receiver recomputes it and rejects requests that do not match. Relay Webhooks sends signed payloads.</p>
+
+<h2 id="health-and-observability">Health and observability</h2>
+
+<h3 id="endpoint-health"><a href="#endpoint-health">Endpoint health and disabling</a></h3>
+<p>A running view of whether an endpoint is accepting deliveries: success rate, recent errors and response times. An endpoint that keeps failing should raise an alert, and may be paused rather than retried forever, with its events kept for replay once it recovers. <a href="product.html#trace-console">Trace Console</a> shows every request, retry and error, with per-connection health scores and failure alerts.</p>
+
+<p>Want to stop hand-building this plumbing for every vendor?</p>
+<a class="btn" href="contact.html">Talk to us</a>
+</div></main>
+<footer><div class="wrap">© Interfacer API. One API for every API your product needs to talk to. <a href="glossary-page-of-webhook-delivery-terms.html">Webhook glossary</a> <a href="https://agents.interfacerapi.com">For AI agents</a></div></footer>
+</body>
+</html>
