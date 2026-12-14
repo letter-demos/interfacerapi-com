@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A glossary of OAuth token refresh terms</title>
+<meta name="description" content="Plain definitions of OAuth token refresh terms for developers building integrations: access and refresh tokens, expiry, rotation, revocation, scopes, grant types, invalid_grant and credential health.">
+<link rel="canonical" href="https://interfacerapi.com/glossary-page-of-oauth-token-refresh-terms.html">
+<link rel="stylesheet" href="style.css">
+  <script>(function(w,d){var h=null;try{var l=w.localStorage,p=JSON.parse(l.getItem("lv:vp:"+"lv_pub_dtso7jmkkuzqu9k14yezvp4y")||"[]"),q=(location.pathname||"/").replace(/\/{2,}/g,"/").replace(/(.)\/+$/,"$1");if(p.indexOf(q)>=0){w.__lvHeld=1;h=d.createElement("style");h.textContent="html{opacity:0!important}";d.head.appendChild(h)}}catch(e){}w.__lvReveal=function(){if(h&&h.parentNode)h.parentNode.removeChild(h);h=null};setTimeout(function(){if(h)w.__lvLate=1;w.__lvReveal()},300);var s=d.createElement("script");s.src="https://lettervisit.com/v.js?k=lv_pub_dtso7jmkkuzqu9k14yezvp4y";s.async=true;s.setAttribute("data-key","lv_pub_dtso7jmkkuzqu9k14yezvp4y");s.onerror=w.__lvReveal;d.head.appendChild(s)})(window,document)</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html">Interfacer API</a><nav><a href="product.html">Product</a><a href="pricing.html">Pricing</a><a href="customers.html">Customers</a><a href="about.html">About</a><a href="blog/index.html">Blog</a><a href="contact.html">Contact</a></nav></div></header>
+<main><div class="wrap">
+<h1>A glossary of OAuth token refresh terms</h1>
+<p class="lede">Most integrations that break don't break because a vendor changed its API. They break because a credential expired or was revoked and nobody noticed. These are the terms you need to keep connected accounts working.</p>
+<p class="meta">Jump to: <a href="#tokens">Tokens</a> · <a href="#refresh">Refreshing</a> · <a href="#failures">When refresh fails</a> · <a href="#health">Credential health</a></p>
+
+<h2 id="tokens">Tokens and permissions</h2>
+<h3 id="access-token">Access token</h3>
+<p>The short-lived credential your integration sends with each API call, usually as a bearer token in the <code>Authorization</code> header. Anyone holding it can use it until it expires, so store it encrypted and keep it out of logs.</p>
+<h3 id="refresh-token">Refresh token</h3>
+<p>A longer-lived credential you exchange at the provider's token endpoint for a new access token, without sending the user back through consent. It is never sent to the resource API itself. Refresh tokens can still expire, be revoked or be replaced, which is why they fail quietly.</p>
+<h3 id="scopes">Scopes</h3>
+<p>The permissions the user granted, such as read-only access to contacts. A refresh returns a token with the same or narrower scopes, never wider ones. Needing a new scope means sending the user through consent again, and a call outside the granted scopes typically fails with a 403 or <code>insufficient_scope</code>.</p>
+<h3 id="grant-types">Grant types</h3>
+<p>The ways a client can obtain tokens. Integrations mostly meet three: <code>authorization_code</code> (the user signs in and approves access, ideally with PKCE), <code>refresh_token</code> (trading a refresh token for a new access token) and <code>client_credentials</code> (server-to-server access with no user involved, which usually issues no refresh token).</p>
+<h3 id="token-endpoint">Token endpoint</h3>
+<p>The provider URL that issues tokens for every grant type. It is where refreshes happen and where refresh errors such as <code>invalid_grant</code> come from.</p>
+
+<h2 id="refresh">Expiry and refreshing</h2>
+<h3 id="token-expiry">Token expiry</h3>
+<p>Access tokens carry a lifetime, returned in seconds as <code>expires_in</code>. Refresh tokens may also expire, after a fixed period or after going unused for a while, and providers often don't say when. Store an absolute expiry time with each token rather than the raw <code>expires_in</code> value.</p>
+<h3 id="proactive-refresh">Proactive refresh</h3>
+<p>Refreshing an access token shortly before it expires instead of waiting for a call to fail with a 401. It keeps syncs from stalling and gives you time to retry a refresh that hits a temporary error.</p>
+<h3 id="refresh-token-rotation">Refresh token rotation</h3>
+<p>Some providers issue a new refresh token with every refresh and invalidate the old one. You must save the new token before using it, or the next refresh fails. Some providers treat reuse of an old token as a sign of theft and revoke every token for that connection.</p>
+<h3 id="refresh-race">Refresh race</h3>
+<p>Two workers notice an expired token and refresh it at the same moment. With rotation, one of them wins and the other is left holding an invalid token. A lock per connection, so only one refresh runs at a time, prevents it.</p>
+
+<h2 id="failures">When refresh fails</h2>
+<h3 id="invalid-grant">invalid_grant</h3>
+<p>The error the token endpoint returns, usually with HTTP 400, when the refresh token is expired, revoked, already rotated or issued to a different client. Retrying won't fix it: the user has to reconnect. Treat it as a credential failure, not a network blip.</p>
+<h3 id="unauthorized">401 Unauthorized</h3>
+<p>The response from the resource API when an access token is missing, expired or revoked, sometimes with <code>invalid_token</code> in the <code>WWW-Authenticate</code> header. Refresh once and retry the call; if the refresh fails too, stop and flag the connection.</p>
+<h3 id="revocation">Revocation</h3>
+<p>Invalidating tokens before they expire. Users revoke access by disconnecting your app, admins revoke it for a whole organization, and some providers revoke tokens after a password change. Your app can revoke its own tokens through the provider's revocation endpoint when a customer disconnects.</p>
+<h3 id="transient-errors">Transient errors</h3>
+<p>Timeouts, 5xx responses and rate limits from the token endpoint. Unlike <code>invalid_grant</code>, these are worth retrying with backoff. Keep the two apart, or temporary outages get reported as dead credentials and dead credentials get retried forever.</p>
+<h3 id="reauthorization">Reauthorization</h3>
+<p>Sending the user back through the consent flow to get fresh tokens. It is the only way to recover from revocation or <code>invalid_grant</code>, so make it a single click from wherever you tell the user something is wrong.</p>
+
+<h2 id="health">Credential health</h2>
+<h3 id="credential-health">Credential health</h3>
+<p>The tracked status of each connected account: healthy, expiring soon, failing to refresh or needing reconnection. Treat it as a first-class signal: log auth failures separately from other errors, alert on them, and show them to the end user before their data goes stale.</p>
+<h3 id="silent-failure">Silent failure</h3>
+<p>A broken credential that looks like a one-off error. A single 401 passes for a blip, the sync stops, and the customer notices missing records days later. Credential health exists to catch this early. <a href="blog/why-token-refresh-is-the-silent-killer-of-integrat.html">Why token refresh is the silent killer of integrations</a> covers what it costs.</p>
+
+<h2>Stop handling refresh tokens yourself</h2>
+<p>Interfacer API is a unified API platform: one REST interface for 300+ third-party APIs that handles auth, retries and webhooks for you.</p>
+<a class="btn" href="contact.html">Talk to us</a>
+</div></main>
+<footer><div class="wrap">© Interfacer API. One API for every API your product needs to talk to. <a href="https://agents.interfacerapi.com">For AI agents</a></div></footer>
+</body>
+</html>
