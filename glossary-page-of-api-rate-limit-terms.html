@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API rate limit glossary: 429s, backoff, jitter and dead-letter queues</title>
+<meta name="description" content="Plain definitions of API rate limit terms, from quotas and 429 Too Many Requests to token buckets, exponential backoff, jitter and dead-letter queues, for teams building reliable integrations.">
+<link rel="canonical" href="https://interfacerapi.com/glossary-page-of-api-rate-limit-terms.html">
+<link rel="stylesheet" href="style.css">
+  <script>(function(w,d){var h=null;try{var l=w.localStorage,p=JSON.parse(l.getItem("lv:vp:"+"lv_pub_dtso7jmkkuzqu9k14yezvp4y")||"[]"),q=(location.pathname||"/").replace(/\/{2,}/g,"/").replace(/(.)\/+$/,"$1");if(p.indexOf(q)>=0){w.__lvHeld=1;h=d.createElement("style");h.textContent="html{opacity:0!important}";d.head.appendChild(h)}}catch(e){}w.__lvReveal=function(){if(h&&h.parentNode)h.parentNode.removeChild(h);h=null};setTimeout(function(){if(h)w.__lvLate=1;w.__lvReveal()},300);var s=d.createElement("script");s.src="https://lettervisit.com/v.js?k=lv_pub_dtso7jmkkuzqu9k14yezvp4y";s.async=true;s.setAttribute("data-key","lv_pub_dtso7jmkkuzqu9k14yezvp4y");s.onerror=w.__lvReveal;d.head.appendChild(s)})(window,document)</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html">Interfacer API</a><nav><a href="product.html">Product</a><a href="pricing.html">Pricing</a><a href="customers.html">Customers</a><a href="about.html">About</a><a href="blog/index.html">Blog</a><a href="contact.html">Contact</a></nav></div></header>
+<main><div class="wrap">
+<h1>API rate limit glossary</h1>
+<p class="lede">Every vendor behind an integration limits how fast you can call it, and each one does it a little differently. These are the terms you'll meet when keeping integrations reliable: what each limit means, what happens when you hit it, and how to retry without making things worse.</p>
+
+<h2>The limits themselves</h2>
+<h3 id="rate-limit">Rate limit</h3>
+<p>The maximum number of requests a client may send to an API in a given period, such as 100 requests per minute. Vendors set them to protect their servers and to share capacity fairly between customers. Go over it and the vendor slows you down or rejects requests until the period resets.</p>
+<h3 id="quota">Quota</h3>
+<p>A cap on total usage over a longer period, such as requests per day or per month, often tied to the customer's plan with that vendor. A rate limit recovers in seconds or minutes; an exhausted quota may not recover until tomorrow, so retrying sooner only wastes attempts.</p>
+<h3 id="burst-limit">Burst limit</h3>
+<p>How many requests an API accepts in a short spike, on top of or within its steady rate. A vendor might allow 10 requests per second on average but tolerate a burst of 50. Initial syncs and backfills are where teams usually find this limit.</p>
+<h3 id="per-vendor-limits">Per-vendor limits</h3>
+<p>The fact that every third-party API sets its own rules: different numbers, different windows, limits per user, per account or per app, and different ways of saying you've hit them. One retry policy for every vendor will be too timid for some and too aggressive for others. Interfacer applies retry and backoff rules per connector, so each vendor gets the treatment its API expects behind the one unified REST interface.</p>
+
+<h2>When you hit a limit</h2>
+<h3 id="throttling">Throttling</h3>
+<p>Deliberately slowing requests down to stay under a limit. It can happen on the vendor's side, by delaying or rejecting calls, or on yours, by queuing calls before you send them. Throttling yourself is cheaper than being throttled.</p>
+<h3 id="429-too-many-requests">429 Too Many Requests</h3>
+<p>The HTTP status code an API returns when you've exceeded a rate limit. A 429 is worth retrying, after a wait. Some vendors signal limits with a 503 or even a 200 with an error in the body instead, which is one more reason limits need handling per vendor.</p>
+<h3 id="retry-after-header">Retry-After header</h3>
+<p>A response header that tells you how long to wait before trying again, either as a number of seconds or as a date. When a vendor sends one, respect it: it's the most accurate wait time you'll get, and retrying earlier usually earns another 429.</p>
+
+<h2>How limits are counted</h2>
+<h3 id="fixed-window">Fixed window</h3>
+<p>Counts requests in set intervals, such as each calendar minute, and resets the count when the interval ends. Simple to reason about, but a client can send a full allowance at the end of one window and another at the start of the next, doubling the real rate for a moment.</p>
+<h3 id="sliding-window">Sliding window</h3>
+<p>Counts requests over a rolling period, such as the last 60 seconds from now, so there's no reset edge to exploit. Traffic is judged more evenly, and the time until your next allowed request is harder to predict from the client side.</p>
+<h3 id="token-bucket">Token bucket</h3>
+<p>An algorithm where tokens refill at a steady rate up to a maximum, and each request spends one. A full bucket allows a burst; an empty one means waiting for the next token. It's a common way to express both a steady rate and a burst limit.</p>
+<h3 id="leaky-bucket">Leaky bucket</h3>
+<p>An algorithm where requests join a queue that drains at a fixed rate. Spikes are smoothed into an even stream, and requests that arrive when the queue is full are rejected. Where a token bucket allows bursts, a leaky bucket flattens them.</p>
+
+<h2>Retrying without making it worse</h2>
+<h3 id="exponential-backoff">Exponential backoff</h3>
+<p>Waiting longer after each failed attempt, for example one second, then two, then four. It gives a struggling or rate-limited API room to recover instead of hammering it at a constant rate. Retry timeouts, 429s and 503s this way; a 400 or 404 won't succeed on the next attempt either. Relay Webhooks retries delivery with exponential backoff for up to 72 hours.</p>
+<h3 id="jitter">Jitter</h3>
+<p>Randomness added to each backoff delay so that clients don't all retry at the same instant. Without it, a thousand clients that failed together retry together, and the vendor's recovering servers get the same spike again.</p>
+<h3 id="dead-letter-queue">Dead-letter queue</h3>
+<p>Where an event goes when retries are exhausted. Retrying forever hides failures and wastes quota, so a reliable integration needs a point where it gives up, keeps the event and tells someone. Interfacer's dead-letter queue lets you inspect a failed event and redeliver it with one click once the problem is fixed.</p>
+
+<h2>Leave the retry logic to us</h2>
+<p>Interfacer handles backoff, jitter and per-vendor rules across more than 300 connectors, and the Trace Console shows every request, retry and error. For the full approach, read <a href="blog/retries-done-right-backoff-jitter-and-knowing-when.html">Retries done right</a>.</p>
+<a class="btn" href="contact.html">Talk to us</a>
+</div></main>
+<footer><div class="wrap">© Interfacer API. One API for every API your product needs to talk to. <a href="glossary-page-of-api-rate-limit-terms.html">Rate limit glossary</a> · <a href="https://agents.interfacerapi.com">For AI agents</a></div></footer>
+</body>
+</html>
